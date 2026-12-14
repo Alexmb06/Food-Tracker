@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Macro Tracker</title>
+<meta name="claude:search" content="A daily calorie and nutrition tracker. Set a calorie limit and goals for protein, carbs, fat, fiber, sugar, saturated fat and sodium, log foods by meal with a fresh log each day, save branded or restaurant foods, and build recipes whose total and per-serving macros are calculated. Similar to MyFitnessPal or Cronometer.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Instrument+Sans:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#f1f0ea;--panel:#fcfbf8;--ink:#23261f;--mute:#666a5f;--line:#dcdacf;--accent:#3d7a3a;--accent-ink:#fff;--neg:#b3402f;--pos:#2e7d4f;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#151813;--panel:#1d211a;--ink:#e9ecdf;--mute:#a0a595;--line:#2f342a;--accent:#7cc276;--accent-ink:#10200e;--neg:#e5806f;--pos:#7cc276;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#151813;--panel:#1d211a;--ink:#e9ecdf;--mute:#a0a595;--line:#2f342a;--accent:#7cc276;--accent-ink:#10200e;--neg:#e5806f;--pos:#7cc276;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 "Instrument Sans",system-ui,sans-serif}
+h1,h2,.big{font-family:"Bricolage Grotesque","Instrument Sans",system-ui,sans-serif;margin:0}
+.wrap{max-width:980px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:1.5rem;margin-bottom:12px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:16px;overflow-x:auto}
+.tab{background:none;border:0;border-bottom:3px solid transparent;color:var(--mute);font:inherit;font-weight:500;padding:10px 14px;cursor:pointer;white-space:nowrap}
+.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+.daynav{display:flex;gap:8px;align-items:center;margin-bottom:12px}.daynav input{width:auto}
+.chip{border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:6px 14px;border-radius:999px;font:inherit;cursor:pointer}
+.hero{background:var(--ink);color:var(--bg);border-radius:14px;padding:20px;margin-bottom:16px}
+.hero .lbl{opacity:.75;font-size:.9rem}
+.big{font-size:clamp(2rem,7vw,3.2rem);font-weight:700;line-height:1.1;letter-spacing:-.02em}
+.hero .bar{background:rgba(255,255,255,.22);margin-top:12px;height:10px}
+.hero .bar>i,.hero .bar>i.ok{background:var(--bg)}.hero .bar>i.over{background:#ff9d8a}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.card h2{font-size:1.1rem;margin-bottom:10px}
+label{display:block;font-size:.85rem;color:var(--mute);margin:10px 0 3px}
+input,select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px}
+input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:0 8px}
+.btn{margin-top:14px;background:var(--accent);color:var(--accent-ink);border:0;border-radius:6px;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer}
+.btn.sm{margin:0;padding:7px 12px}
+.btn.ghost{background:none;color:var(--neg);border:1px solid var(--line);margin:0;padding:4px 10px;font-size:.8rem}
+.btn.alt{background:none;color:var(--ink);border:1px solid var(--line)}
+.msg{margin-top:10px;font-size:.9rem;min-height:1.3em}.msg.err{color:var(--neg)}.msg.ok{color:var(--pos)}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:4px 0 2px}
+.bar>i{display:block;height:100%;background:var(--accent)}.bar>i.over{background:var(--neg)}.bar>i.ok{background:var(--pos)}
+.nut{padding:6px 0}.t{display:flex;justify-content:space-between;gap:8px;font-size:.92rem}
+.mute{color:var(--mute);font-size:.88rem}
+.res{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.res:first-child{border-top:0}
+.act{display:flex;gap:6px;align-items:center;flex-shrink:0}.act input{width:72px}
+.look{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.look a{display:inline-block;margin:6px 12px 0 0;color:var(--accent);font-size:.9rem}
+.empty{color:var(--mute);padding:8px 0}
+.meal{font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:14px 0 2px}
+.foot{margin-top:20px;font-size:.8rem;color:var(--mute)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Macro Tracker</h1>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div id="pane"></div>
+  <p class="foot">Everything is saved in this browser only, so each device keeps its own data. Starting goals are general U.S. Daily Value references, not personal advice; set your own or ask a doctor or dietitian.</p>
+</div>
+<script>
+const KEY='macro-tracker-v1';
+const M=[['cal','Calories','kcal','limit'],['pro','Protein','g','goal'],['carb','Carbs','g','limit'],['fat','Fat','g','limit'],['fiber','Fiber','g','goal'],['sugar','Sugar','g','limit'],['sat','Saturated fat','g','limit'],['sod','Sodium','mg','limit']];
+const DEF={cal:2000,pro:50,carb:275,fat:78,fiber:28,sugar:50,sat:20,sod:2300};
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>iso(new Date());
+const uid=()=>'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const n0=v=>Math.round(v).toLocaleString('en-US'),n1=v=>(Math.round(v*10)/10).toLocaleString('en-US');
+const fv=(k,v)=>(k==='cal'||k==='sod')?n0(v):n1(v);
+const defMeal=()=>{const h=new Date().getHours();return h<11?'Breakfast':h<15?'Lunch':h<21?'Dinner':'Snack'};
+let S={goals:{...DEF},foods:[],recipes:[],log:{},tab:'today',date:today(),meal:defMeal(),draft:null,foodEdit:null,prefill:''};
+try{const r=localStorage.getItem(KEY);if(r){const d=JSON.parse(r);if(d){if(d.goals)S.goals={...DEF,...d.goals};S.foods=d.foods||[];S.recipes=d.recipes||[];S.log=d.log||{}}}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({goals:S.goals,foods:S.foods,recipes:S.recipes,log:S.log}))}catch(e){}}
+function note(id,t,ok){const el=$(id);if(el){el.textContent=t;el.className='msg '+(ok?'ok':'err')}}
+const nv=id=>Math.max(0,parseFloat($(id).value)||0);
+const sum=a=>{const t={};M.forEach(([k])=>t[k]=a.reduce((x,i)=>x+(i[k]||0),0));return t};
+const scale=(m,q)=>{const o={};M.forEach(([k])=>o[k]=(m[k]||0)*q);return o};
+const macLine=m=>`${n0(m.cal)} kcal · P ${n1(m.pro)} · C ${n1(m.carb)} · F ${n1(m.fat)} · Fiber ${n1(m.fiber)}`;
+const foodOf=it=>S.foods.find(f=>f.id===it.foodId)||it.snap;
+const recTotal=r=>sum(r.items.map(it=>scale(foodOf(it),it.qty)));
+const recPer=r=>scale(recTotal(r),1/(r.servings||1));
+function bar(v,g,type){const p=g>0?Math.min(100,v/g*100):0;const c=type==='limit'?(v>g?'over':''):(v>=g?'ok':'');return `<div class="bar"><i class="${c}" style="width:${p}%"></i></div>`}
+
+function render(){
+  const tabs=[['today','Today'],['foods','My foods'],['recipes','Recipes'],['goals','Goals']];
+  $('tabs').innerHTML=tabs.map(([k,l])=>`<button class="tab" role="tab" aria-selected="${S.tab===k}" data-tab="${k}">${l}</button>`).join('');
+  document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{S.tab=b.dataset.tab;render()});
+  ({today:paneToday,foods:paneFoods,recipes:paneRecipes,goals:paneGoals})[S.tab]();
+}
+
+/* ---------- TODAY ---------- */
+function resHtml(q){
+  const qq=q.trim().toLowerCase();
+  const pool=[...S.foods.map(f=>({k:'f',id:f.id,name:f.name,sub:(f.brand?f.brand+' · ':'')+f.serving,m:f})),...S.recipes.map(r=>({k:'r',id:r.id,name:r.name,sub:'Recipe · 1 serving',m:recPer(r)}))];
+  const hits=(qq?pool.filter(p=>(p.name+' '+p.sub).toLowerCase().includes(qq)):pool).slice(0,10);
+  let h=hits.map(p=>`<div class="res"><div><strong>${esc(p.name)}</strong><div class="mute">${esc(p.sub)}</div><div class="mute">${macLine(p.m)}</div></div><div class="act"><input type="number" step="0.25" min="0.25" value="1" aria-label="Servings"><button class="btn sm" data-k="${p.k}" data-id="${p.id}">Add</button></div></div>`).join('');
+  if(!hits.length)h=`<div class="empty">${pool.length?'Nothing saved matches that.':'Your library is empty. Save foods from a package label or a restaurant’s nutrition page first.'}</div>`;
+  if(qq){
+    const e=encodeURIComponent(q.trim());
+    h+=`<div class="look"><div class="mute">Not saved yet? Look up “${esc(q.trim())}” (opens a new tab), then save the numbers:</div>
+    <a href="https://www.google.com/search?q=${e}+official+nutrition+information" target="_blank" rel="noopener noreferrer">Restaurant or brand nutrition</a>
+    <a href="https://fdc.nal.usda.gov/food-search?query=${e}" target="_blank" rel="noopener noreferrer">USDA FoodData Central</a>
+    <a href="https://world.openfoodfacts.org/cgi/search.pl?search_terms=${e}&search_simple=1&action=process" target="_blank" rel="noopener noreferrer">Open Food Facts</a>
+    <div><button class="btn sm alt" style="margin-top:10px" id="tosave">Save “${esc(q.trim())}” to My foods</button></div></div>`;
+  }
+  return h;
+}
+function paneToday(){
+  const items=S.log[S.date]||[],t=sum(items),g=S.goals,left=g.cal-t.cal,isToday=S.date===today();
+  const meals=['Breakfast','Lunch','Dinner','Snack'];
+  const logHtml=meals.map(m=>{const l=items.filter(i=>i.meal===m);if(!l.length)return '';const s=sum(l);
+    return `<div class="meal">${m} · ${n0(s.cal)} kcal</div>`+l.map(i=>`<div class="res"><div><strong>${esc(i.name)}</strong><div class="mute">${macLine(i)}</div></div><button class="btn ghost" data-del="${i.id}" aria-label="Remove ${esc(i.name)}">Remove</button></div>`).join('')}).join('');
+  $('pane').innerHTML=`<div class="daynav"><button class="chip" id="dp" aria-label="Previous day">‹</button><input type="date" id="dd" value="${S.date}" aria-label="Date"><button class="chip" id="dn" aria-label="Next day">›</button>${isToday?'':'<button class="chip" id="dt">Today</button>'}</div>
+  <div class="hero"><div class="lbl">${isToday?'Today':esc(S.date)} · ${n0(t.cal)} of ${n0(g.cal)} kcal</div><div class="big">${left>=0?n0(left)+' kcal left':n0(-left)+' kcal over'}</div>${bar(t.cal,g.cal,'limit')}</div>
+  <div class="grid"><div class="card"><h2>Nutrients</h2>${M.slice(1).map(([k,l,u,ty])=>`<div class="nut"><div class="t"><span>${l}</span><span class="mute">${fv(k,t[k])} / ${fv(k,g[k])} ${u}</span></div>${bar(t[k],g[k],ty)}</div>`).join('')}</div>
+  <div class="card"><h2>Add food</h2><label for="meal">Meal</label><select id="meal">${meals.map(m=>`<option${m===S.meal?' selected':''}>${m}</option>`).join('')}</select>
+  <label for="q">Search your foods and recipes</label><input id="q" type="search" placeholder="e.g. chicken, oatmeal, Chipotle">
+  <div id="res">${resHtml('')}</div></div></div>
+  <div class="card" style="margin-top:16px"><h2>Food log</h2>${logHtml||'<div class="empty">Nothing logged for this day yet.</div>'}</div>`;
+  const shift=d=>{const x=new Date(S.date+'T00:00:00');x.setDate(x.getDate()+d);S.date=iso(x);paneToday()};
+  $('dp').onclick=()=>shift(-1);$('dn').onclick=()=>shift(1);
+  if($('dt'))$('dt').onclick=()=>{S.date=today();paneToday()};
+  $('dd').onchange=e=>{if(e.target.value){S.date=e.target.value;paneToday()}};
+  $('meal').onchange=e=>S.meal=e.target.value;
+  $('q').oninput=e=>{$('res').innerHTML=resHtml(e.target.value)};
+  $('res').onclick=e=>{
+    if(e.target.id==='tosave'){S.prefill=$('q').value.trim();S.foodEdit=null;S.tab='foods';return render()}
+    const b=e.target.closest('[data-k]');if(!b)return;
+    const q=parseFloat(b.previousElementSibling.value)||1;
+    const src=b.dataset.k==='f'?S.foods.find(f=>f.id===b.dataset.id):S.recipes.find(r=>r.id===b.dataset.id);if(!src)return;
+    const m=b.dataset.k==='f'?src:recPer(src);
+    (S.log[S.date]=S.log[S.date]||[]).push({id:uid(),meal:S.meal,name:src.name+(q!==1?` × ${n1(q)}`:''),...scale(m,q)});
+    save();paneToday();
+  };
+  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{S.log[S.date]=S.log[S.date].filter(i=>i.id!==b.dataset.del);save();paneToday()});
+}
+
+/* ---------- FOODS ---------- */
+function paneFoods(){
+  const e=S.foodEdit||{name:S.prefill||''};
+  $('pane').innerHTML=`<div class="card"><h2>${S.foodEdit?'Edit food':'Save a food'}</h2>
+  <p class="mute">Copy the numbers from the package label or the restaurant’s own nutrition page. Enter them for one serving.</p>
+  <div class="row"><div><label for="fn">Name</label><input id="fn" value="${esc(e.name||'')}"></div><div><label for="fb">Brand or restaurant</label><input id="fb" value="${esc(e.brand||'')}"></div></div>
+  <div class="row"><div><label for="fs">Serving size</label><input id="fs" placeholder="e.g. 1 burrito, 100 g" value="${esc(e.serving||'')}"></div><div><label for="fsrc">Source (optional)</label><input id="fsrc" placeholder="e.g. chipotle.com" value="${esc(e.src||'')}"></div></div>
+  <div class="mgrid">${M.map(([k,l,u])=>`<div><label for="fm_${k}">${l} (${u})</label><input id="fm_${k}" type="number" step="0.1" min="0" value="${e[k]??''}"></div>`).join('')}</div>
+  <div class="row" style="margin-top:4px"><button class="btn" id="fsave">${S.foodEdit?'Save changes':'Save food'}</button>${S.foodEdit?'<button class="btn alt" id="fcancel">Cancel</button>':'<button class="btn alt" id="fadd">Save and add to today</button>'}</div>${'<div class="msg" id="fmsg" aria-live="polite"></div>'}</div>
+  <div class="card" style="margin-top:16px"><h2>My foods (${S.foods.length})</h2><input id="ff" type="search" placeholder="Filter saved foods" aria-label="Filter saved foods"><div id="flist"></div></div>`;
+  S.prefill='';
+  const read=()=>{const name=$('fn').value.trim();if(!name){note('fmsg','Enter a name.');return null}
+    const o={name,brand:$('fb').value.trim(),serving:$('fs').value.trim()||'1 serving',src:$('fsrc').value.trim()};M.forEach(([k])=>o[k]=nv('fm_'+k));return o};
+  $('fsave').onclick=()=>{const o=read();if(!o)return;
+    if(S.foodEdit){Object.assign(S.foodEdit,o);S.foodEdit=null}else S.foods.push({id:uid(),...o});
+    save();paneFoods();note('fmsg','Saved.',true)};
+  if($('fcancel'))$('fcancel').onclick=()=>{S.foodEdit=null;paneFoods()};
+  if($('fadd'))$('fadd').onclick=()=>{const o=read();if(!o)return;const f={id:uid(),...o};S.foods.push(f);
+    (S.log[S.date]=S.log[S.date]||[]).push({id:uid(),meal:S.meal,name:f.name,...scale(f,1)});save();S.tab='today';render()};
+  const list=()=>{const q=$('ff').value.trim().toLowerCase();
+    const l=S.foods.filter(f=>!q||(f.name+' '+f.brand).toLowerCase().includes(q));
+    $('flist').innerHTML=l.length?l.map(f=>`<div class="res"><div><strong>${esc(f.name)}</strong><div class="mute">${esc(f.brand?f.brand+' · ':'')}${esc(f.serving)}${f.src?' · '+esc(f.src):''}</div><div class="mute">${macLine(f)}</div></div><div class="act"><button class="btn sm alt" data-fe="${f.id}">Edit</button><button class="btn ghost" data-fd="${f.id}">Delete</button></div></div>`).join(''):'<div class="empty">No saved foods yet.</div>'};
+  list();$('ff').oninput=list;
+  $('flist').onclick=e=>{
+    const be=e.target.closest('[data-fe]'),bd=e.target.closest('[data-fd]');
+    if(be){S.foodEdit=S.foods.find(f=>f.id===be.dataset.fe);paneFoods();window.scrollTo(0,0)}
+    if(bd){if(!bd.dataset.armed){bd.dataset.armed='1';bd.textContent='Confirm';return}
+      S.foods=S.foods.filter(f=>f.id!==bd.dataset.fd);save();paneFoods()}
+  };
+}
+
+/* ---------- RECIPES ---------- */
+function syncDraft(){const d=S.draft;if(!d||!$('rn'))return;d.name=$('rn').value;d.servings=parseFloat($('rs').value)||1}
+function paneRecipes(){
+  const d=S.draft;
+  let build='';
+  if(d){
+    const tot=recTotal(d),per=scale(tot,1/(d.servings||1));
+    build=`<div class="card" style="margin-bottom:16px;border-color:var(--accent)"><h2>${d.id?'Edit recipe':'New recipe'}</h2>
+    <div class="row"><div><label for="rn">Recipe name</label><input id="rn" value="${esc(d.name)}"></div><div><label for="rs">Servings it makes</label><input id="rs" type="number" min="0.25" step="0.25" value="${d.servings}"></div></div>
+    ${S.foods.length?`<label for="ri">Add an ingredient from My foods</label><div class="row"><select id="ri">${S.foods.map(f=>`<option value="${f.id}">${esc(f.name)}${f.brand?' ('+esc(f.brand)+')':''}</option>`).join('')}</select><input id="rq" type="number" step="0.25" min="0.25" value="1" aria-label="Amount in servings"></div>
+    <p class="mute">Amount is in servings of that food, based on the serving size you saved. For example, 2 means two of “1 slice”.</p><button class="btn alt" id="radd" style="margin-top:0">Add ingredient</button>`:'<p class="empty">Save the branded ingredients in My foods first, then add them here.</p>'}
+    <div style="margin-top:12px">${d.items.map((it,i)=>{const f=foodOf(it);return `<div class="res"><div><strong>${esc(f.name)}</strong> <span class="mute">× ${n1(it.qty)} · ${esc(f.serving)}</span><div class="mute">${macLine(scale(f,it.qty))}</div></div><button class="btn ghost" data-rm="${i}">Remove</button></div>`}).join('')||'<div class="empty">No ingredients yet.</div>'}</div>
+    <div class="nut"><div class="t"><strong>Whole recipe</strong></div><div class="mute">${macLine(tot)}</div></div>
+    <div class="nut"><div class="t"><strong>Per serving</strong></div><div class="mute">${macLine(per)}</div><div class="mute">Sugar ${n1(per.sugar)} g · Sat fat ${n1(per.sat)} g · Sodium ${n0(per.sod)} mg</div></div>
+    <div class="row"><button class="btn" id="rsave">Save recipe</button><button class="btn alt" id="rcancel">Cancel</button></div><div class="msg" id="rmsg" aria-live="polite"></div></div>`;
+  }
+  $('pane').innerHTML=build+(d?'':'<button class="btn" id="rnew" style="margin:0 0 16px">+ New recipe</button>')+`<div class="card"><h2>Saved recipes (${S.recipes.length})</h2>${S.recipes.map(r=>`<div class="res"><div><strong>${esc(r.name)}</strong><div class="mute">Makes ${n1(r.servings)} · ${r.items.length} ingredients</div><div class="mute">Per serving: ${macLine(recPer(r))}</div></div><div class="act"><button class="btn sm alt" data-re="${r.id}">Edit</button><button class="btn ghost" data-rd="${r.id}">Delete</button></div></div>`).join('')||'<div class="empty">No recipes yet. Saved recipes can be logged from the Today tab.</div>'}</div>`;
+  if($('rnew'))$('rnew').onclick=()=>{S.draft={id:null,name:'',servings:1,items:[]};paneRecipes()};
+  if($('radd'))$('radd').onclick=()=>{syncDraft();const f=S.foods.find(x=>x.id===$('ri').value);if(!f)return;
+    d.items.push({foodId:f.id,qty:parseFloat($('rq').value)||1,snap:{name:f.name,serving:f.serving,...scale(f,1)}});paneRecipes()};
+  document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{syncDraft();d.items.splice(+b.dataset.rm,1);paneRecipes()});
+  if($('rs'))$('rs').onchange=()=>{syncDraft();paneRecipes()};
+  if($('rcancel'))$('rcancel').onclick=()=>{S.draft=null;paneRecipes()};
+  if($('rsave'))$('rsave').onclick=()=>{syncDraft();
+    if(!d.name.trim())return note('rmsg','Give the recipe a name.');
+    if(!d.items.length)return note('rmsg','Add at least one ingredient.');
+    const rec={id:d.id||uid(),name:d.name.trim(),servings:d.servings,items:d.items};
+    const i=S.recipes.findIndex(r=>r.id===rec.id);if(i>=0)S.recipes[i]=rec;else S.recipes.push(rec);
+    S.draft=null;save();paneRecipes()};
+  document.querySelectorAll('[data-re]').forEach(b=>b.onclick=()=>{const r=S.recipes.find(x=>x.id===b.dataset.re);S.draft=JSON.parse(JSON.stringify(r));paneRecipes();window.scrollTo(0,0)});
+  document.querySelectorAll('[data-rd]').forEach(b=>b.onclick=()=>{if(!b.dataset.armed){b.dataset.armed='1';b.textContent='Confirm';return}
+    S.recipes=S.recipes.filter(r=>r.id!==b.dataset.rd);save();paneRecipes()});
+}
+
+/* ---------- GOALS ---------- */
+function paneGoals(){
+  $('pane').innerHTML=`<div class="card" style="max-width:560px"><h2>Daily goals</h2>
+  <p class="mute">Calories, carbs, fat, sugar, saturated fat and sodium are limits and turn red when you pass them. Protein and fiber are targets and turn green when you reach them.</p>
+  <div class="mgrid">${M.map(([k,l,u])=>`<div><label for="g_${k}">${l} (${u})</label><input id="g_${k}" type="number" min="0" step="1" value="${S.goals[k]}"></div>`).join('')}</div>
+  <div class="row" style="margin-top:4px"><button class="btn" id="gs">Save goals</button><button class="btn alt" id="gr">Reset to defaults</button></div><div class="msg" id="gmsg" aria-live="polite"></div></div>`;
+  $('gs').onclick=()=>{M.forEach(([k])=>S.goals[k]=nv('g_'+k));save();note('gmsg','Goals saved.',true)};
+  $('gr').onclick=()=>{S.goals={...DEF};save();paneGoals();note('gmsg','Goals reset.',true)};
+}
+render();
+</script>
+</body>
+</html>
